@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#F9F5EE">
+<meta name="theme-color" content="#d7ecf5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Пошук слоў">
 <title>Пошук слоў</title>
@@ -11,22 +11,40 @@
 <link rel="apple-touch-icon" href="TemplateData/icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#dfe6f7;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-#game{position:fixed;inset:0;margin:auto;background:#F9F5EE;overflow:hidden}
+html,body{margin:0;height:100%;overflow:hidden;background:#d7ecf5;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#game{position:fixed;inset:0;margin:auto;background:var(--bg);overflow:hidden}
 #canvas{width:100%;height:100%;display:block;outline:none;-webkit-tap-highlight-color:transparent}
-#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#F9F5EE;transition:opacity .3s}
-#loading img{width:78%;max-width:420px}
-#bar{width:56%;height:12px;border-radius:6px;background:#d6def2;overflow:hidden}
-#fill{width:0;height:100%;border-radius:6px;background:#2F6FE4;transition:width .2s}
-#message{font:600 17px/1.4 system-ui,sans-serif;color:#2c3a63;text-align:center;padding:0 24px;min-height:1.4em}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--bg);transition:opacity .3s}
+#loading img{width:78%;max-width:420px;max-height:60%;object-fit:contain}
+#bar{width:56%;height:12px;border-radius:6px;background:var(--track);overflow:hidden}
+#fill{width:0;height:100%;border-radius:6px;background:var(--fill);transition:width .2s}
+#message{font:600 17px/1.4 system-ui,sans-serif;color:var(--ink);margin-top:14px;text-align:center;padding:0 24px;min-height:1.4em}
 </style>
 </head>
 <body>
 <div id="game">
   <canvas id="canvas" tabindex="-1"></canvas>
-  <div id="loading"><img src="TemplateData/title.png" alt="Пошук слоў"><div id="bar"><div id="fill"></div></div><div id="message">Загрузка…</div></div>
+  <div id="loading"><img id="logo" alt="Пошук слоў"><div id="bar"><div id="fill"></div></div><div id="message">Загрузка…</div></div>
 </div>
 <script>
+// Loading screen in the design that was chosen last time: background, text, progress bar, bar track.
+const skins = {
+  "A-light": ["linear-gradient(170deg,#38c6ff,#4a6bff 48%,#8a3ffc)", "#fff", "#62e03a", "#0003"], "A-dark": ["linear-gradient(170deg,#1c2f7a,#1b1750 48%,#320f5c)", "#fff", "#46b82a", "#fff3"], "A-wrw": ["linear-gradient(170deg,#ff5a6e,#dc1436 48%,#8f0622)", "#fff", "#fff", "#0003"],
+  "B-light": ["#2f55ff", "#fff", "#ffcf33", "#0003"], "B-dark": ["#2442c9", "#fff", "#ffcf33", "#0004"], "B-wrw": ["#d5142f", "#fff", "#fff", "#0003"],
+  "C-light": ["linear-gradient(#a9d8ff,#ffe6d6 60%,#c4efd6)", "#1d2a5c", "#ff8a2b", "#1d2a5c25"], "C-dark": ["linear-gradient(#0b1440,#143a6b 60%,#0f6f78)", "#fff", "#ffb347", "#fff3"], "C-wrw": ["linear-gradient(#2a0410,#7a0a20 60%,#c4183a)", "#fff", "#fff", "#fff3"],
+  "D-light": ["#bfe3f2", "#2b2340", "#e23a3f", "#fff6e3"], "D-dark": ["#1a2046", "#fff6e3", "#f0565a", "#2c3568"], "D-wrw": ["#fbe3e6", "#3d0813", "#d5142f", "#fff"],
+  "E-light": ["#faf4ef", "#2c3a63", "#2f6fe4", "#d6def2"], "E-dark": ["#0f1a3a", "#fff", "#799ce5", "#fff3"], "E-wrw": ["#fff", "#6e0518", "#c8102e", "#f2c6cb"]
+};
+let skin = "D-light";
+try { const saved = localStorage.getItem("wordgame-skin"); if (skins[saved]) skin = saved; } catch (e) {}
+["--bg", "--ink", "--fill", "--track"].forEach((name, i) => document.documentElement.style.setProperty(name, skins[skin][i]));
+document.getElementById("logo").src = "TemplateData/logo-" + skin + ".png";
+// Called by the game when the design or its colors change (Skins.cs).
+window.setPageSkin = (id, color) => {
+  document.body.style.background = color;
+  document.querySelector("meta[name=theme-color]").content = color;
+  try { localStorage.setItem("wordgame-skin", id); } catch (e) {}
+};
 const game = document.getElementById("game"), canvas = document.getElementById("canvas"), loading = document.getElementById("loading"), message = document.getElementById("message");
 // The game is designed for a phone: keep a portrait frame on wide screens.
 function fit() {
@@ -37,9 +55,9 @@ function fit() {
 addEventListener("resize", fit); fit();
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 const config = {
-  dataUrl: "Build/21a278a4214b39304a81323bb567ca33.data.unityweb",
-  frameworkUrl: "Build/872c5f4634723927b343a52dbb6432f5.framework.js.unityweb",
-  codeUrl: "Build/2dcf39f17f686677904f476be1717b43.wasm.unityweb",
+  dataUrl: "Build/d1f0ab5369a74b3fe8a48738ceb52beb.data.unityweb",
+  frameworkUrl: "Build/deaa4115ab7fce28679d892e3031e132.framework.js.unityweb",
+  codeUrl: "Build/0d2f946405210da296e5d1ca06b64049.wasm.unityweb",
   streamingAssetsUrl: "StreamingAssets",
   companyName: "bezdredoff",
   productName: "Пошук слоў",
@@ -51,7 +69,7 @@ const config = {
 // Called by the game once its first screen is drawn (Boot.cs), so there is no blank page in between.
 window.hidePageLoader = () => { loading.style.opacity = 0; setTimeout(() => loading.remove(), 350); };
 const script = document.createElement("script");
-script.src = "Build/38dc3e1ac0818f2395e90e83fa9c5fd9.loader.js";
+script.src = "Build/943a44c7401879898d8f4b42439504cd.loader.js";
 const fail = e => { console.error(e); message.textContent = "Не атрымалася загрузіць гульню. Абнавіце старонку."; };
 script.onerror = fail;
 script.onload = () => createUnityInstance(canvas, config, p => { document.getElementById("fill").style.width = 100 * p + "%"; })
