@@ -37,9 +37,9 @@ function fit() {
 addEventListener("resize", fit); fit();
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 const config = {
-  dataUrl: "Build/b175d122209302c959fd569ef8d01104.data.unityweb",
+  dataUrl: "Build/21a278a4214b39304a81323bb567ca33.data.unityweb",
   frameworkUrl: "Build/872c5f4634723927b343a52dbb6432f5.framework.js.unityweb",
-  codeUrl: "Build/9750719ec2eed33c3b8e87f3b0eaa31c.wasm.unityweb",
+  codeUrl: "Build/2dcf39f17f686677904f476be1717b43.wasm.unityweb",
   streamingAssetsUrl: "StreamingAssets",
   companyName: "bezdredoff",
   productName: "Пошук слоў",
@@ -51,7 +51,7 @@ const config = {
 // Called by the game once its first screen is drawn (Boot.cs), so there is no blank page in between.
 window.hidePageLoader = () => { loading.style.opacity = 0; setTimeout(() => loading.remove(), 350); };
 const script = document.createElement("script");
-script.src = "Build/6c4e91d1c74b568432afcbe5df2cb096.loader.js";
+script.src = "Build/38dc3e1ac0818f2395e90e83fa9c5fd9.loader.js";
 const fail = e => { console.error(e); message.textContent = "Не атрымалася загрузіць гульню. Абнавіце старонку."; };
 script.onerror = fail;
 script.onload = () => createUnityInstance(canvas, config, p => { document.getElementById("fill").style.width = 100 * p + "%"; })
