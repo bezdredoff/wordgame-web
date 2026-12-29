@@ -1,0 +1,12 @@
+{
+  "name": "Пошук слоў",
+  "short_name": "Пошук слоў",
+  "lang": "be",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F9F5EE",
+  "theme_color": "#F9F5EE",
+  "icons": [{ "src": "TemplateData/icon.png", "sizes": "512x512", "type": "image/png" }]
+}

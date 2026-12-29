@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="be">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F9F5EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Пошук слоў">
+<title>Пошук слоў</title>
+<link rel="icon" href="TemplateData/icon.png">
+<link rel="apple-touch-icon" href="TemplateData/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe6f7;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#game{position:fixed;inset:0;margin:auto;background:#F9F5EE;overflow:hidden}
+#canvas{width:100%;height:100%;display:block;outline:none;-webkit-tap-highlight-color:transparent}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#F9F5EE;transition:opacity .3s}
+#loading img{width:78%;max-width:420px}
+#bar{width:56%;height:12px;border-radius:6px;background:#d6def2;overflow:hidden}
+#fill{width:0;height:100%;border-radius:6px;background:#2F6FE4;transition:width .2s}
+#message{font:600 17px/1.4 system-ui,sans-serif;color:#2c3a63;text-align:center;padding:0 24px;min-height:1.4em}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="canvas" tabindex="-1"></canvas>
+  <div id="loading"><img src="TemplateData/title.png" alt="Пошук слоў"><div id="bar"><div id="fill"></div></div><div id="message">Загрузка…</div></div>
+</div>
+<script>
+const game = document.getElementById("game"), canvas = document.getElementById("canvas"), loading = document.getElementById("loading"), message = document.getElementById("message");
+// The game is designed for a phone: keep a portrait frame on wide screens.
+function fit() {
+  const w = innerWidth, h = innerHeight;
+  game.style.width = Math.min(w, h * 9 / 16) + "px";
+  game.style.height = h + "px";
+}
+addEventListener("resize", fit); fit();
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+const config = {
+  dataUrl: "Build/b175d122209302c959fd569ef8d01104.data.unityweb",
+  frameworkUrl: "Build/872c5f4634723927b343a52dbb6432f5.framework.js.unityweb",
+  codeUrl: "Build/9750719ec2eed33c3b8e87f3b0eaa31c.wasm.unityweb",
+  streamingAssetsUrl: "StreamingAssets",
+  companyName: "bezdredoff",
+  productName: "Пошук слоў",
+  productVersion: "1.0",
+  autoSyncPersistentDataPath: true,
+  devicePixelRatio: Math.min(devicePixelRatio || 1, 2),
+  showBanner: (text, type) => { console[type === "error" ? "error" : "warn"](text); if (type === "error") message.textContent = "Не атрымалася запусціць гульню. Абнавіце старонку."; }
+};
+// Called by the game once its first screen is drawn (Boot.cs), so there is no blank page in between.
+window.hidePageLoader = () => { loading.style.opacity = 0; setTimeout(() => loading.remove(), 350); };
+const script = document.createElement("script");
+script.src = "Build/6c4e91d1c74b568432afcbe5df2cb096.loader.js";
+const fail = e => { console.error(e); message.textContent = "Не атрымалася загрузіць гульню. Абнавіце старонку."; };
+script.onerror = fail;
+script.onload = () => createUnityInstance(canvas, config, p => { document.getElementById("fill").style.width = 100 * p + "%"; })
+  .then(instance => { window.unityInstance = instance; setTimeout(hidePageLoader, 30000); }, fail);
+document.body.appendChild(script);
+</script>
+</body>
+</html>
