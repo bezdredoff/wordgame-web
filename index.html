@@ -38,7 +38,9 @@ const skins = {
 let skin = "D-light";
 try { const saved = localStorage.getItem("wordgame-skin"); if (skins[saved]) skin = saved; } catch (e) {}
 ["--bg", "--ink", "--fill", "--track"].forEach((name, i) => document.documentElement.style.setProperty(name, skins[skin][i]));
-document.getElementById("logo").src = "TemplateData/logo-" + skin + ".png";
+document.getElementById("logo").src = "TemplateData/logo-" + skin + ".webp";
+// Images of the design: start early, the game then takes them from the browser cache.
+fetch("StreamingAssets/Skins/" + skin[0] + ".pack?v=7dbcb3b52e9241f890b08147a2e0a0a0").then(r => r.arrayBuffer()).catch(() => {});
 // Called by the game when the design or its colors change (Skins.cs).
 window.setPageSkin = (id, color) => {
   document.body.style.background = color;
@@ -55,9 +57,9 @@ function fit() {
 addEventListener("resize", fit); fit();
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 const config = {
-  dataUrl: "Build/d1f0ab5369a74b3fe8a48738ceb52beb.data.unityweb",
-  frameworkUrl: "Build/deaa4115ab7fce28679d892e3031e132.framework.js.unityweb",
-  codeUrl: "Build/0d2f946405210da296e5d1ca06b64049.wasm.unityweb",
+  dataUrl: "Build/2fceb2d52abdb36806b78336f1665f90.data",
+  frameworkUrl: "Build/87e1ac604fc8994358c2322c7f599620.framework.js",
+  codeUrl: "Build/3a0126059a6cc882a5fae2e8d578c005.wasm",
   streamingAssetsUrl: "StreamingAssets",
   companyName: "bezdredoff",
   productName: "Пошук слоў",
@@ -69,7 +71,7 @@ const config = {
 // Called by the game once its first screen is drawn (Boot.cs), so there is no blank page in between.
 window.hidePageLoader = () => { loading.style.opacity = 0; setTimeout(() => loading.remove(), 350); };
 const script = document.createElement("script");
-script.src = "Build/943a44c7401879898d8f4b42439504cd.loader.js";
+script.src = "Build/b51456d14140b7ea1981c9efc6113d2d.loader.js";
 const fail = e => { console.error(e); message.textContent = "Не атрымалася загрузіць гульню. Абнавіце старонку."; };
 script.onerror = fail;
 script.onload = () => createUnityInstance(canvas, config, p => { document.getElementById("fill").style.width = 100 * p + "%"; })
