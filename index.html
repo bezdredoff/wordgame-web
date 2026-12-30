@@ -40,7 +40,7 @@ try { const saved = localStorage.getItem("wordgame-skin"); if (skins[saved]) ski
 ["--bg", "--ink", "--fill", "--track"].forEach((name, i) => document.documentElement.style.setProperty(name, skins[skin][i]));
 document.getElementById("logo").src = "TemplateData/logo-" + skin + ".webp";
 // Images of the design: start early, the game then takes them from the browser cache.
-fetch("StreamingAssets/Skins/" + skin[0] + ".pack?v=35eab4984fd2425e9d2765abf00da8a2").then(r => r.arrayBuffer()).catch(() => {});
+fetch("StreamingAssets/Skins/" + skin[0] + ".pack?v=a2bf5826020348789a3f3e1868a7de52").then(r => r.arrayBuffer()).catch(() => {});
 // Called by the game when the design or its colors change (Skins.cs).
 window.setPageSkin = (id, color) => {
   document.body.style.background = color;
@@ -48,18 +48,20 @@ window.setPageSkin = (id, color) => {
   try { localStorage.setItem("wordgame-skin", id); } catch (e) {}
 };
 const game = document.getElementById("game"), canvas = document.getElementById("canvas"), loading = document.getElementById("loading"), message = document.getElementById("message");
-// The game is designed for a phone: keep a portrait frame on wide screens.
+// The game takes the whole window: phones, tablets, folding phones. Only a very wide window leaves space on the sides.
 function fit() {
   const w = innerWidth, h = innerHeight;
-  game.style.width = Math.min(w, h * 9 / 16) + "px";
+  game.style.width = Math.min(w, h * 1.6) + "px";
   game.style.height = h + "px";
 }
 addEventListener("resize", fit); fit();
+// Two fingers change the size of the board, not of the page.
+for (const type of ["gesturestart", "gesturechange"]) document.addEventListener(type, e => e.preventDefault());
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 const config = {
-  dataUrl: "Build/8508e9ce54a4a1f16c83b83bb9e4e03a.data",
+  dataUrl: "Build/8ffba394595786090e90c7430a2afd9d.data",
   frameworkUrl: "Build/87e1ac604fc8994358c2322c7f599620.framework.js",
-  codeUrl: "Build/6448b340d4c156262e6b9c9965ee4341.wasm",
+  codeUrl: "Build/3a858449a10136eb08675d5fb866d2ed.wasm",
   streamingAssetsUrl: "StreamingAssets",
   companyName: "bezdredoff",
   productName: "Пошук слоў",
@@ -71,7 +73,7 @@ const config = {
 // Called by the game once its first screen is drawn (Boot.cs), so there is no blank page in between.
 window.hidePageLoader = () => { loading.style.opacity = 0; setTimeout(() => loading.remove(), 350); };
 const script = document.createElement("script");
-script.src = "Build/fa6e8547709483546d6297eb7fb8bbdc.loader.js";
+script.src = "Build/d08169e1de3a36a5c788952629715257.loader.js";
 const fail = e => { console.error(e); message.textContent = "Не атрымалася загрузіць гульню. Абнавіце старонку."; };
 script.onerror = fail;
 script.onload = () => createUnityInstance(canvas, config, p => { document.getElementById("fill").style.width = 100 * p + "%"; })
