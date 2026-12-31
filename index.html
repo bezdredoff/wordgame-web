@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d7ecf5;touch-action:n
 #bar{width:56%;height:12px;border-radius:6px;background:var(--track);overflow:hidden}
 #fill{width:0;height:100%;border-radius:6px;background:var(--fill);transition:width .2s}
 #message{font:600 17px/1.4 system-ui,sans-serif;color:var(--ink);margin-top:14px;text-align:center;padding:0 24px;min-height:1.4em}
+input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 </style>
 </head>
 <body>
@@ -33,14 +34,32 @@ const skins = {
   "B-light": ["#2f55ff", "#fff", "#ffcf33", "#0003"], "B-dark": ["#2442c9", "#fff", "#ffcf33", "#0004"], "B-wrw": ["#d5142f", "#fff", "#fff", "#0003"],
   "C-light": ["linear-gradient(#a9d8ff,#ffe6d6 60%,#c4efd6)", "#1d2a5c", "#ff8a2b", "#1d2a5c25"], "C-dark": ["linear-gradient(#0b1440,#143a6b 60%,#0f6f78)", "#fff", "#ffb347", "#fff3"], "C-wrw": ["linear-gradient(#2a0410,#7a0a20 60%,#c4183a)", "#fff", "#fff", "#fff3"],
   "D-light": ["#bfe3f2", "#2b2340", "#e23a3f", "#fff6e3"], "D-dark": ["#1a2046", "#fff6e3", "#f0565a", "#2c3568"], "D-wrw": ["#fbe3e6", "#3d0813", "#d5142f", "#fff"],
-  "E-light": ["#faf4ef", "#2c3a63", "#2f6fe4", "#d6def2"], "E-dark": ["#0f1a3a", "#fff", "#799ce5", "#fff3"], "E-wrw": ["#fff", "#6e0518", "#c8102e", "#f2c6cb"]
+  "E-light": ["#faf4ef", "#2c3a63", "#2f6fe4", "#d6def2"], "E-dark": ["#0f1a3a", "#fff", "#799ce5", "#fff3"], "E-wrw": ["#fff", "#6e0518", "#c8102e", "#f2c6cb"],
+  // Themes of the categories: skins.py prints these lines.
+  "animals": ["linear-gradient(#d3ecd8,#fbeec0 75%)", "#1f3a26", "#2a6b43", "#fff8e6"],
+  "art": ["linear-gradient(#ffd766,#ffc247 75%)", "#23233a", "#d2362f", "#ffffff"],
+  "birds": ["linear-gradient(#ffb3a0,#ffe6b8 75%)", "#4a1f38", "#c22a4a", "#fffaf2"],
+  "cities": ["linear-gradient(#3a2a6e,#ff9a6b 75%)", "#ffffff", "#c2432a", "#fff6ea"],
+  "fruits": ["linear-gradient(#d9f2c4,#fff3b5 75%)", "#24451c", "#2f7a2c", "#fffdf0"],
+  "geography": ["linear-gradient(#f2deaa,#e3c27e 75%)", "#4a3010", "#0f6470", "#fffaea"],
+  "holidays": ["linear-gradient(#12265c,#4f7cc4 75%)", "#ffffff", "#c4232f", "#ffffff"],
+  "literature": ["linear-gradient(#1f4a3f,#173a33 75%)", "#fff0cf", "#a8402a", "#fff7e4"],
+  "movies": ["linear-gradient(#1c1226,#33182e 75%)", "#ffe7b8", "#c21f33", "#fff8ec"],
+  "music": ["linear-gradient(#ffc4a8,#e9a6e6 75%)", "#3d1a56", "#7a2a9c", "#fffaf6"],
+  "mythology": ["linear-gradient(#0a1f2b,#2b6b5c 75%)", "#eaffd9", "#2a7d4c", "#12332f"],
+  "nature": ["linear-gradient(#8fd3f5,#e8f8ee 75%)", "#0f3a52", "#0f6a96", "#ffffff"],
+  "professions": ["linear-gradient(#1f5fb0,#174a90 75%)", "#ffffff", "#c4500a", "#ffffff"],
+  "space": ["linear-gradient(#0d0b30,#43217a 75%)", "#ffffff", "#c93a6a", "#1d1b4f"],
+  "sports": ["linear-gradient(#7fd0f0,#d8f3fa 75%)", "#12324a", "#c23a1c", "#ffffff"],
+  "technology": ["linear-gradient(#c8f0e6,#eef6dc 75%)", "#17364a", "#0b6a72", "#ffffff"],
+  "kitchen": ["linear-gradient(#fdf0d8,#f9e2bd 75%)", "#5a2015", "#b8261f", "#fffaf0"]
 };
 let skin = "D-light";
 try { const saved = localStorage.getItem("wordgame-skin"); if (skins[saved]) skin = saved; } catch (e) {}
 ["--bg", "--ink", "--fill", "--track"].forEach((name, i) => document.documentElement.style.setProperty(name, skins[skin][i]));
 document.getElementById("logo").src = "TemplateData/logo-" + skin + ".webp";
 // Images of the design: start early, the game then takes them from the browser cache.
-fetch("StreamingAssets/Skins/" + skin[0] + ".pack?v=a2bf5826020348789a3f3e1868a7de52").then(r => r.arrayBuffer()).catch(() => {});
+fetch("StreamingAssets/Skins/" + skin.split("-")[0] + ".pack?v=d11759af6fab41cab1e10ae1dcd241c2").then(r => r.arrayBuffer()).catch(() => {});
 // Called by the game when the design or its colors change (Skins.cs).
 window.setPageSkin = (id, color) => {
   document.body.style.background = color;
@@ -57,11 +76,19 @@ function fit() {
 addEventListener("resize", fit); fit();
 // Two fingers change the size of the board, not of the page.
 for (const type of ["gesturestart", "gesturechange"]) document.addEventListener(type, e => e.preventDefault());
+// Ctrl+V: keep the key from Unity, otherwise the browser does not send the text.
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.code === "KeyV") e.stopImmediatePropagation(); }, true);
+addEventListener("paste", e => {
+  const text = e.clipboardData && e.clipboardData.getData("text");
+  if (text && window.unityInstance && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) unityInstance.SendMessage("Boards Overlay", "Paste", text);
+});
+// A link to another board (#b=...) in the same tab does not load the page by itself.
+addEventListener("hashchange", () => location.reload());
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 const config = {
-  dataUrl: "Build/8ffba394595786090e90c7430a2afd9d.data",
-  frameworkUrl: "Build/87e1ac604fc8994358c2322c7f599620.framework.js",
-  codeUrl: "Build/3a858449a10136eb08675d5fb866d2ed.wasm",
+  dataUrl: "Build/7d6b18d4f3099f221d099bb8385eeabe.data",
+  frameworkUrl: "Build/2befba25e74ed07ec1b57cd69c943174.framework.js",
+  codeUrl: "Build/d65deb65de0446fcdb74b92aaec37755.wasm",
   streamingAssetsUrl: "StreamingAssets",
   companyName: "bezdredoff",
   productName: "Пошук слоў",
@@ -73,7 +100,7 @@ const config = {
 // Called by the game once its first screen is drawn (Boot.cs), so there is no blank page in between.
 window.hidePageLoader = () => { loading.style.opacity = 0; setTimeout(() => loading.remove(), 350); };
 const script = document.createElement("script");
-script.src = "Build/d08169e1de3a36a5c788952629715257.loader.js";
+script.src = "Build/3807431177ba15a737637b99ea7df138.loader.js";
 const fail = e => { console.error(e); message.textContent = "Не атрымалася загрузіць гульню. Абнавіце старонку."; };
 script.onerror = fail;
 script.onload = () => createUnityInstance(canvas, config, p => { document.getElementById("fill").style.width = 100 * p + "%"; })
